@@ -7,6 +7,8 @@ const router = express.Router();
 const manager = [verifyToken, verifyManager];
 
 router.get("/mine", manager, controller.getMyPackages);
+router.get("/", controller.getPackages);
+router.get("/:id", controller.getPackage);
 router.post("/", manager, controller.createPackage);
 router.put("/:id", manager, controller.updatePackage);
 router.delete("/:id", manager, controller.deletePackage);

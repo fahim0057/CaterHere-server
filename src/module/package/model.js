@@ -16,3 +16,32 @@ export const softDeleteOwned = (id, managerId) =>
 export const categoryExists = async (id) =>
   ObjectId.isValid(id) &&
   Boolean(await getDB().collection("categories").findOne({ _id: new ObjectId(id) }));
+
+  const users = () => getDB().collection("user");
+
+export async function publicFilter() {
+  // Hide packages of deactivated managers
+  const inactive = await users().find({ role: "manager", status: "inactive" }).toArray();
+  return {
+    isDeleted: false,
+    isVisible: true,
+    isAvailable: true,
+    managerId: { $nin: inactive.map((u) => u._id.toString()) },
+  };
+}
+
+export async function addCategoryNames(items) {
+  const categories = await getDB().collection("categories").find().toArray();
+  const names = new Map(categories.map((c) => [c._id.toString(), c.name]));
+  return items.map((p) => ({ ...p, categoryName: names.get(p.categoryId) || "Other" }));
+}
+
+export const searchPackages = (filter, sort, skip, limit) =>
+  packages().find(filter).sort(sort).skip(skip).limit(limit).toArray();
+export const countPackages = (filter) => packages().countDocuments(filter);
+export const findOnePackage = (filter) => packages().findOne(filter);
+export const findManagerInfo = (id) =>
+  users().findOne(
+    { _id: new ObjectId(id) },
+    { projection: { _id: 0, name: 1, email: 1, phone: 1, businessName: 1, address: 1 } }
+  );
