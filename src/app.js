@@ -4,6 +4,7 @@ import { databaseMiddleware } from "./middleware/databaseMiddleware.js";
 import categoryRoutes from "./module/category/route.js";
 import packageRoutes from "./module/package/route.js";
 import bookingRoutes from "./module/booking/route.js";
+import paymentRoutes from "./module/payment/route.js";
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
@@ -11,7 +12,7 @@ app.use(express.json());
 app.use(categoryRoutes);
 
 app.get("/", (req, res) => res.send("CaterHere server is running"));
-
+app.use("/payments", paymentRoutes);
 app.use(databaseMiddleware);
 app.use("/categories", categoryRoutes);
 app.use("/packages", packageRoutes);

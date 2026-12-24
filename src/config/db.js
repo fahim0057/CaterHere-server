@@ -11,8 +11,11 @@ export async function connectDB() {
     const client = new MongoClient(process.env.MONGODB_URI);
     connectionPromise = client
       .connect()
-      .then(() => {
-        database = client.db(process.env.DB_NAME || "caterhere");
+      .then(async () => {
+        const db = client.db(process.env.DB_NAME || "CaterHere");
+        // Each payment must have a unique transaction ID
+        await db.collection("payments").createIndex({ transactionId: 1 }, { unique: true });
+        database = db;
         console.log("Connected to MongoDB");
         return database;
       })
