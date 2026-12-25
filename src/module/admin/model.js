@@ -2,7 +2,8 @@ import { ObjectId } from "mongodb";
 import { getDB } from "../../config/db.js";
 
 const users = () => getDB().collection("user");
-const fields = { name: 1, email: 1, image: 1, phone: 1, role: 1, status: 1, createdAt: 1 };
+const fields = { name: 1, email: 1, image: 1, phone: 1, role: 1, status: 1, createdAt: 1,
+  businessName: 1, businessDescription: 1, address: 1, businessImage: 1 };
 
 export const findUsers = (filter) =>
   users().find(filter, { projection: fields }).sort({ createdAt: -1 }).toArray();
