@@ -76,3 +76,39 @@ export const setVisibility = (req, res) =>
 
 export const removePackage = (req, res) =>
   savePackage(req, res, { isDeleted: true }, "Package removed");
+async function withManagerNames(items) {
+  const managers = await Admin.findManagers();
+  const names = new Map(managers.map((m) => [m._id.toString(), m.name]));
+  return items.map((item) => ({ ...item, managerName: names.get(item.managerId) || "Unknown" }));
+}
+
+export async function getBookings(req, res) {
+  const { search, managerId, eventDate, status, paymentStatus } = req.query;
+  const filter = {};
+  if (search) {
+    const safe = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.customerName = { $regex: safe, $options: "i" };
+  }
+  if (managerId) filter.managerId = String(managerId);
+  if (eventDate) filter.eventDate = String(eventDate);
+  if (status) filter.status = String(status);
+  if (paymentStatus) filter.paymentStatus = String(paymentStatus);
+  res.json(await withManagerNames(await Admin.findAllBookings(filter)));
+}
+
+export async function getManagers(req, res) {
+  res.json(await Admin.findManagers());
+}
+
+export async function cancelBooking(req, res) {
+  const { id } = req.params;
+  if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid ID" });
+  const result = await Admin.cancelAnyBooking(id);
+  if (!result.matchedCount) return res.status(409).json({ message: "This booking cannot be cancelled" });
+  res.json({ message: "Booking cancelled" });
+}
+
+export async function getPayments(req, res) {
+  const filter = req.query.status ? { status: String(req.query.status) } : {};
+  res.json(await withManagerNames(await Admin.findAllPayments(filter)));
+}

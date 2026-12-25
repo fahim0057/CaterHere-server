@@ -14,5 +14,9 @@ router.get("/packages", controller.getPackages);
 router.put("/packages/:id", controller.updatePackage);
 router.patch("/packages/:id/visibility", controller.setVisibility);
 router.delete("/packages/:id", controller.removePackage);
+router.get("/managers", controller.getManagers);
+router.get("/bookings", controller.getBookings);
+router.patch("/bookings/:id/cancel", controller.cancelBooking);
+router.get("/payments", controller.getPayments);
 
 export default router;

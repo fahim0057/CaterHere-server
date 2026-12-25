@@ -16,3 +16,15 @@ export const findAllPackages = (filter) =>
   getDB().collection("packages").find(filter).sort({ createdAt: -1 }).toArray();
 export const updateAnyPackage = (id, data) =>
   getDB().collection("packages").updateOne({ _id: new ObjectId(id), isDeleted: false }, { $set: data });
+const bookings = () => getDB().collection("bookings");
+
+export const findAllBookings = (filter) => bookings().find(filter).sort({ createdAt: -1 }).toArray();
+export const findAllPayments = (filter) =>
+  getDB().collection("payments").find(filter).sort({ createdAt: -1 }).toArray();
+export const findManagers = () =>
+  users().find({ role: "manager" }, { projection: { name: 1 } }).toArray();
+export const cancelAnyBooking = (id) =>
+  bookings().updateOne(
+    { _id: new ObjectId(id), status: { $in: ["pending", "confirmed", "preparation", "in_progress"] } },
+    { $set: { status: "cancelled", cancelledBy: "admin", updatedAt: new Date() } }
+  );
