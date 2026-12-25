@@ -1,5 +1,7 @@
 import { ObjectId } from "mongodb";
 import * as Admin from "./model.js";
+import * as Package from "../package/model.js";
+import { readPackage } from "../package/validate.js";
 
 export async function getUsers(req, res) {
   const role = req.query.role === "manager" ? "manager" : "customer";
@@ -42,3 +44,35 @@ export async function changeStatus(req, res) {
   await Admin.updateUser(id, { status });
   res.json({ message: `Manager is now ${status}` });
 }
+export async function getPackages(req, res) {
+  const filter = { isDeleted: false };
+  if (req.query.category) filter.categoryId = String(req.query.category);
+  if (req.query.search) {
+    const safe = String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.name = { $regex: safe, $options: "i" };
+  }
+  res.json(await Package.addCategoryNames(await Admin.findAllPackages(filter)));
+}
+
+async function savePackage(req, res, data, message) {
+  const { id } = req.params;
+  if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid ID" });
+  const result = await Admin.updateAnyPackage(id, { ...data, updatedAt: new Date() });
+  if (!result.matchedCount) return res.status(404).json({ message: "Package not found" });
+  res.json({ message });
+}
+
+export async function updatePackage(req, res) {
+  const { data, error } = readPackage(req.body);
+  if (error) return res.status(400).json({ message: error });
+  if (!(await Package.categoryExists(data.categoryId))) {
+    return res.status(400).json({ message: "Choose a valid category" });
+  }
+  return savePackage(req, res, data, "Package updated");
+}
+
+export const setVisibility = (req, res) =>
+  savePackage(req, res, { isVisible: req.body?.isVisible === true }, "Visibility updated");
+
+export const removePackage = (req, res) =>
+  savePackage(req, res, { isDeleted: true }, "Package removed");

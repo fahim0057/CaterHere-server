@@ -12,3 +12,7 @@ export const findUserPackages = (id) =>
   getDB().collection("packages").find({ managerId: id, isDeleted: false }).toArray();
 export const findUserBookings = (id) =>
   getDB().collection("bookings").find({ $or: [{ customerId: id }, { managerId: id }] }).toArray();
+export const findAllPackages = (filter) =>
+  getDB().collection("packages").find(filter).sort({ createdAt: -1 }).toArray();
+export const updateAnyPackage = (id, data) =>
+  getDB().collection("packages").updateOne({ _id: new ObjectId(id), isDeleted: false }, { $set: data });
