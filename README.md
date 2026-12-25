@@ -11,7 +11,7 @@ It handles packages, categories, bookings, payments, reviews, notifications, adm
 | Part | URL |
 |---|---|
 | API (server) | https://caterhere-server.vercel.app |
-| Web app (client) | https://caterhere-client.vercel.app |
+| Web app (client) | https://cater-here-client.vercel.app |
 
 ## Key features
 - JWT verification against the Better Auth JWKS
