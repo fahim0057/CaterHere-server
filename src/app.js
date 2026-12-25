@@ -5,18 +5,21 @@ import categoryRoutes from "./module/category/route.js";
 import packageRoutes from "./module/package/route.js";
 import bookingRoutes from "./module/booking/route.js";
 import paymentRoutes from "./module/payment/route.js";
+
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: process.env.CLIENT_URL?.replace(/\/+$/, "") }));
 app.use(express.json());
-app.use(categoryRoutes);
 
 app.get("/", (req, res) => res.send("CaterHere server is running"));
-app.use("/payments", paymentRoutes);
+
 app.use(databaseMiddleware);
+
 app.use("/categories", categoryRoutes);
 app.use("/packages", packageRoutes);
 app.use("/bookings", bookingRoutes);
+app.use("/payments", paymentRoutes);
+
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 
 app.use((error, req, res, _next) => {
