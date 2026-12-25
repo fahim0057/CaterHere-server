@@ -114,3 +114,27 @@ export async function updateStatus(req, res) {
   await notify(booking.customerId, `Your booking for ${booking.packageName} is now: ${words}`);
   res.json({ message: "Status updated" });
 }
+export async function reportIssue(req, res) {
+  const { id } = req.params;
+  const reason = text(req.body?.reason);
+  if (!ObjectId.isValid(id) || reason.length < 10 || reason.length > 500) {
+    return res.status(400).json({ message: "Describe the issue in 10 to 500 characters" });
+  }
+  const booking = await Booking.findBooking(id);
+  if (!booking || ![booking.customerId, booking.managerId].includes(req.user.id)) {
+    return res.status(404).json({ message: "Booking not found" });
+  }
+  if (booking.issue?.status === "open") {
+    return res.status(409).json({ message: "An issue is already open" });
+  }
+  await Booking.setIssue(id, { reason, reportedBy: req.user.name, role: req.user.role, status: "open", createdAt: new Date() });
+  res.json({ message: "Issue reported to the admin" });
+}
+
+export async function resolveIssue(req, res) {
+  const { id } = req.params;
+  const booking = ObjectId.isValid(id) && (await Booking.findBooking(id));
+  if (booking?.issue?.status !== "open") return res.status(404).json({ message: "No open issue" });
+  await Booking.setIssue(id, { ...booking.issue, status: "resolved", resolvedAt: new Date() });
+  res.json({ message: "Issue resolved" });
+}

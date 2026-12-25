@@ -9,3 +9,4 @@ export const findBooking = (id) => bookings().findOne({ _id: new ObjectId(id) })
 // The update only happens if the filter still matches, including the current status
 export const changeStatus = (filter, status) =>
   bookings().updateOne(filter, { $set: { status, updatedAt: new Date() } });
+export const setIssue = (id, issue) => bookings().updateOne({ _id: new ObjectId(id) }, { $set: { issue } });

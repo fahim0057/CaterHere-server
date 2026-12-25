@@ -93,6 +93,7 @@ export async function getBookings(req, res) {
   if (eventDate) filter.eventDate = String(eventDate);
   if (status) filter.status = String(status);
   if (paymentStatus) filter.paymentStatus = String(paymentStatus);
+  if (req.query.issue === "open") filter["issue.status"] = "open";
   res.json(await withManagerNames(await Admin.findAllBookings(filter)));
 }
 
