@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { ObjectId } from "mongodb";
 import * as Payment from "./model.js";
 import { findBooking } from "../booking/model.js";
+import { notify } from "../notification/model.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -16,7 +17,7 @@ async function fulfil(session) {
     session.amount_total === Math.round(payment.amount * 100);
   if (!valid) return false;
 
-  await Payment.updatePayment(
+  const update = await Payment.updatePayment(
     { sessionId: session.id, status: { $ne: "Paid" } },
     {
       status: "Paid",
@@ -27,6 +28,12 @@ async function fulfil(session) {
     }
   );
   await Payment.markBookingPaid(new ObjectId(payment.bookingId));
+
+  // Notify only the first time, not when the success page is refreshed
+  if (update.modifiedCount) {
+    await notify(payment.userId, `Payment of ${payment.amount} BDT was successful`);
+    await notify(payment.managerId, `You received a payment of ${payment.amount} BDT`);
+  }
   return true;
 }
 

@@ -8,6 +8,7 @@ import paymentRoutes from "./module/payment/route.js";
 import adminRoutes from "./module/admin/route.js";
 import statsRoutes from "./module/stats/route.js";
 import reviewRoutes from "./module/review/route.js";
+import notificationRoutes from "./module/notification/route.js";
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL?.replace(/\/+$/, "") }));
@@ -24,6 +25,7 @@ app.use("/payments", paymentRoutes);
 app.use("/admin", adminRoutes);
 app.use("/stats", statsRoutes);
 app.use("/reviews", reviewRoutes);
+app.use("/notifications", notificationRoutes);
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 
 app.use((error, req, res, _next) => {

@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import * as Booking from "./model.js";
 import * as Package from "../package/model.js";
+import { notify } from "../notification/model.js";
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
@@ -60,6 +61,8 @@ export async function createBooking(req, res) {
     paymentStatus: "Pending",
     createdAt: new Date(),
   });
+  await notify(req.user.id, `Your request for ${item.name} was submitted. Total: ${item.pricePerPerson * guests} BDT`);
+  await notify(item.managerId, `New booking request for ${item.name}`);
   res.status(201).json({ message: "Booking request sent", insertedId: result.insertedId });
 }
 
@@ -106,5 +109,8 @@ export async function updateStatus(req, res) {
     status
   );
   if (!result.matchedCount) return res.status(409).json({ message: "This status change is not allowed" });
+  const booking = await Booking.findBooking(id);
+  const words = status === "confirmed" ? "accepted" : status.replace("_", " ");
+  await notify(booking.customerId, `Your booking for ${booking.packageName} is now: ${words}`);
   res.json({ message: "Status updated" });
 }
