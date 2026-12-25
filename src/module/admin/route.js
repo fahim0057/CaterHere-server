@@ -2,6 +2,7 @@ import express from "express";
 import * as controller from "./controller.js";
 import { verifyToken } from "../../middleware/verifyToken.js";
 import { verifyAdmin } from "../../middleware/verifyRole.js";
+import { refundPayment } from "../payment/controller.js";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -18,5 +19,6 @@ router.get("/managers", controller.getManagers);
 router.get("/bookings", controller.getBookings);
 router.patch("/bookings/:id/cancel", controller.cancelBooking);
 router.get("/payments", controller.getPayments);
+router.post("/payments/:id/refund", refundPayment);
 
 export default router;

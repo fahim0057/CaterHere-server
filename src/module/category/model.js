@@ -11,4 +11,4 @@ export const updateCategoryById = (id, data) =>
   categories().updateOne({ _id: new ObjectId(id) }, { $set: data });
 export const deleteCategoryById = (id) => categories().deleteOne({ _id: new ObjectId(id) });
 export const countPackagesInCategory = (categoryId) =>
-  getDB().collection("packages").countDocuments({ categoryId });
+  getDB().collection("packages").countDocuments({ categoryId, isDeleted: false });

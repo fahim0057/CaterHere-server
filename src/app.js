@@ -5,6 +5,7 @@ import categoryRoutes from "./module/category/route.js";
 import packageRoutes from "./module/package/route.js";
 import bookingRoutes from "./module/booking/route.js";
 import paymentRoutes from "./module/payment/route.js";
+import { paymentWebhook } from "./module/payment/controller.js";
 import adminRoutes from "./module/admin/route.js";
 import statsRoutes from "./module/stats/route.js";
 import reviewRoutes from "./module/review/route.js";
@@ -12,11 +13,14 @@ import notificationRoutes from "./module/notification/route.js";
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL?.replace(/\/+$/, "") }));
-app.use(express.json());
 
 app.get("/", (req, res) => res.send("CaterHere server is running"));
 
 app.use(databaseMiddleware);
+
+// Stripe needs the raw body for signature verification (no express.json() before this)
+app.use("/payments/webhook", express.raw({ type: "application/json" }), paymentWebhook);
+app.use(express.json());
 
 app.use("/categories", categoryRoutes);
 app.use("/packages", packageRoutes);

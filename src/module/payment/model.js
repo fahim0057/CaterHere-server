@@ -10,3 +10,5 @@ export const savePendingPayment = (data) =>
   payments().updateOne({ transactionId: data.transactionId }, { $setOnInsert: data }, { upsert: true });
 export const markBookingPaid = (_id) =>
   getDB().collection("bookings").updateOne({ _id }, { $set: { paymentStatus: "Paid" } });
+export const setBookingPaymentStatus = (_id, status) =>
+  getDB().collection("bookings").updateOne({ _id }, { $set: { paymentStatus: status } });

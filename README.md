@@ -54,6 +54,7 @@ MONGODB_URI=
 DB_NAME=CaterHere
 CLIENT_URL=http://localhost:3000
 STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
 ```
 
 Then run `npm install` and `npm run dev`.

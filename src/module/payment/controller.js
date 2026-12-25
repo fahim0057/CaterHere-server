@@ -126,3 +126,50 @@ export async function getMyPayments(req, res) {
 export async function getManagerPayments(req, res) {
   res.json(await Payment.findPayments({ managerId: req.user.id }));
 }
+
+export async function paymentWebhook(req, res) {
+  const signature = req.headers["stripe-signature"];
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(
+      req.body,
+      signature,
+      process.env.STRIPE_WEBHOOK_SECRET
+    );
+  } catch (error) {
+    console.error("Webhook signature verification failed:", error.message);
+    return res.status(400).json({ message: "Invalid signature" });
+  }
+
+  if (event.type === "checkout.session.completed") {
+    await fulfil(event.data.object);
+  } else if (event.type === "checkout.session.expired") {
+    await Payment.updatePayment(
+      { sessionId: event.data.object.id, status: "Pending" },
+      { status: "Failed" }
+    );
+  }
+
+  res.json({ received: true });
+}
+
+export async function refundPayment(req, res) {
+  const { id } = req.params;
+  if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid payment ID" });
+
+  const payment = await Payment.findPayment({ _id: new ObjectId(id) });
+  if (!payment || payment.status !== "Paid" || !payment.payment_intent) {
+    return res.status(409).json({ message: "Only paid Stripe transactions can be refunded" });
+  }
+
+  await stripe.refunds.create(
+    { payment_intent: payment.payment_intent },
+    { idempotencyKey: `refund-${payment._id}` }
+  );
+  await Payment.updatePayment({ _id: payment._id }, { status: "Refunded" });
+  await Payment.setBookingPaymentStatus(new ObjectId(payment.bookingId), "Refunded");
+  await notify(payment.userId, `Refund of ${payment.amount} BDT was completed`);
+  await notify(payment.managerId, `A payment of ${payment.amount} BDT was refunded`);
+
+  res.json({ message: "Payment refunded" });
+}
